@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>麻雀クエーサー | スーパービンゴくじ</title>
+  <meta name="description" content="麻雀クエーサーのスーパービンゴくじ！当選番号をチェックしよう。">
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#00d4ff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ビンゴくじ">
+  <link rel="apple-touch-icon" href="icon-512.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700;900&family=Zen+Maru+Gothic:wght@400;500;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- 星空キャンバス -->
+  <canvas id="starfield"></canvas>
+
+  <!-- ① ホーム画面 -->
+  <section id="screen-home" class="screen active">
+    <div class="home-content">
+      <!-- ロゴ＆クエーサーリング -->
+      <div class="logo-area">
+        <div class="quasar-ring"></div>
+        <div class="quasar-beam"></div>
+        <img src="logo.png" alt="麻雀クエーサー" class="logo-img">
+      </div>
+
+      <!-- おみくじセクション -->
+      <div class="home-section">
+        <div class="section-label">
+          <img src="777.png" alt="7" class="label-icon">
+          <span class="label-text">スーパービンゴくじ</span>
+          <img src="777.png" alt="7" class="label-icon">
+        </div>
+        <p class="home-desc">チップGETのチャンス！7×出た目のミラクルボーナス！</p>
+      </div>
+
+
+      <!-- ボタン -->
+      <div class="home-actions" style="position:relative;z-index:100;">
+        <button id="btn-draw" class="btn-draw" onclick="startDraw()" style="position:relative;z-index:101;cursor:pointer;">
+          <span class="btn-glow" style="pointer-events:none;"></span>
+          <span class="btn-content">
+            <span class="btn-icon-tile">🀄</span>
+            くじを引く
+          </span>
+        </button>
+        <div class="home-sub-actions" style="position:relative;z-index:101;">
+          <button id="btn-history" class="btn-secondary" onclick="showHistory()" style="position:relative;z-index:102;cursor:pointer;">
+            📜 履歴
+          </button>
+          <button id="btn-settings" class="btn-secondary" onclick="showSettings()" style="position:relative;z-index:102;cursor:pointer;">
+            ⚙️ 設定
+          </button>
+        </div>
+      </div>
+
+      <!-- フッター -->
+      <p class="home-footer">© 麻雀クエーサー</p>
+    </div>
+  </section>
+
+  <!-- ② 演出画面 -->
+  <section id="screen-animation" class="screen">
+    <div class="animation-content">
+      <p class="anim-message">抽選中<span class="dots">...</span></p>
+      <div class="wasshoi-area">
+        <img src="download.jpg" alt="わっしょい" class="wasshoi-img" id="wasshoi-img">
+        <p class="wasshoi-text" id="wasshoi-text">わっしょい！<br>わっしょい！</p>
+      </div>
+      <div class="sparkles" id="sparkles"></div>
+      <p class="anim-sub-message">心を静めて、お待ちください</p>
+    </div>
+  </section>
+
+  <!-- ③ 結果画面 -->
+  <section id="screen-result" class="screen">
+    <div class="result-content">
+      <p class="result-header-label">🎰 麻雀クエーサー スーパービンゴくじ</p>
+
+      <!-- 当選番号表示 -->
+      <div class="prize-display" id="prize-display">
+        <p class="prize-label">当選結果</p>
+        <p class="prize-number" id="prize-number"></p>
+      </div>
+
+      <button class="btn-home" onclick="goHome()">
+        <span>ホームに戻る</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ④ 履歴画面 -->
+  <section id="screen-history" class="screen">
+    <div class="history-content">
+      <h2 class="history-title">📜 くじ履歴</h2>
+      <div class="history-list" id="history-list"></div>
+      <p class="history-empty" id="history-empty" style="display:none;">まだくじを引いていません</p>
+      <button class="btn-home" onclick="goHome()">
+        <span>ホームに戻る</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ⑤ 設定画面 -->
+  <section id="screen-settings" class="screen">
+    <div class="settings-content">
+      <h2 class="settings-title">⚙️ 当選確率設定</h2>
+      <p class="settings-desc">各賞の出現回数（重み）を設定してください</p>
+
+      <div class="settings-list" id="settings-list">
+        <!-- JSで動的に生成 -->
+      </div>
+
+      <!-- 項目追加 -->
+      <div class="add-item-section">
+        <h3 class="preset-title">＋ 項目を追加</h3>
+        <div class="add-item-row">
+          <input type="text" id="new-item-name" class="preset-input" placeholder="名前（例: 200pt）">
+          <input type="number" id="new-item-weight" class="preset-input weight-input" placeholder="重み" value="10" min="0">
+          <button class="btn-preset-save" onclick="addPrizeItem()">追加</button>
+        </div>
+      </div>
+
+      <div class="settings-summary">
+        <p>合計: <strong id="total-weight">100</strong> ／ 各確率は下記の通り</p>
+        <div class="probability-bar" id="probability-bar"></div>
+      </div>
+
+      <!-- プリセット管理 -->
+      <div class="preset-section">
+        <h3 class="preset-title">📁 プリセット</h3>
+        <div class="preset-save-row">
+          <input type="text" id="preset-name" class="preset-input" placeholder="プリセット名を入力">
+          <button class="btn-preset-save" onclick="savePreset()">保存</button>
+        </div>
+        <div class="preset-list" id="preset-list"></div>
+      </div>
+
+      <div class="settings-actions">
+        <button class="btn-save" onclick="saveSettings()">💾 現在の設定を適用</button>
+        <button class="btn-home" onclick="goHome()">戻る</button>
+      </div>
+    </div>
+  </section>
+
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
+  </script>
+</body>
+</html>
+
